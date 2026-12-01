@@ -1,0 +1,15 @@
+# compare-go 一键启动：docker compose up -d --build
+# 页面：http://localhost:8000/
+services:
+  compare:
+    build: .
+    image: compare-go:latest
+    container_name: compare-go
+    ports:
+      - "8000:8000"
+    volumes:
+      - compare-storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  compare-storage:

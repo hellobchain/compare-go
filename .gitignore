@@ -1,0 +1,16 @@
+# 构建产物
+/bin/
+*.exe
+
+# 运行时任务数据（页面图 + result.json）
+storage/
+
+# 日志
+logs/
+*.log
+
+
+# IDE
+.idea/
+.vscode/
+*.swp

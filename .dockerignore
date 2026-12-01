@@ -1,0 +1,11 @@
+# 构建上下文排除项：保持镜像构建轻量、避免泄露本地数据
+.git
+.gitignore
+storage
+*.exe
+*.dll
+*.test
+Dockerfile
+docker-compose.yml
+README.md
+*.md

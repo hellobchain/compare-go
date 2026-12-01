@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>合同比对</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="brand">
+    <div class="logo">T</div>
+    <div class="brand-name">合同机器人</div>
+  </header>
+
+  <div class="notice-bar" id="noticeBar"></div>
+
+  <div class="title-bar">
+    <div class="title">合同比对</div>
+    <div class="similarity-badge" id="simBadge">比对相似度： --</div>
+  </div>
+
+  <div class="compare-show-result">
+    <!-- 左：缩略图栏 -->
+    <aside class="doc-sd" id="thumbList"></aside>
+
+    <!-- 中：文档对比区 -->
+    <section class="doc-mn">
+      <div class="doc-bd">
+        <div class="doc doc1">
+          <div class="doc-head">
+            <div class="head-left">
+              <span>标准文档</span>
+              <span class="doc-name" id="name1"></span>
+            </div>
+            <label class="sync-check" title="同步文档缩放、拖拽、滑动">
+              <input type="checkbox" id="syncCheck" checked> 文档同步
+            </label>
+          </div>
+          <div class="page-main" id="pageMain1"><div class="page-list" id="pageList1"></div></div>
+          <div class="doc-toolbar" id="bar1">
+            <button id="prev1" title="上一页">‹</button>
+            <input class="page-input" id="pageInput1" value="1">
+            <span class="total" id="total1">/ 1</span>
+            <button id="next1" title="下一页">›</button>
+            <span class="sep"></span>
+            <button class="icon-btn" id="zoomOut1" title="快捷键：alt/opt + 滚轮">－</button>
+            <button class="icon-btn" id="zoomIn1" title="快捷键：alt/opt + 滚轮">＋</button>
+            <button class="icon-btn" id="zoomReset1" title="还原">□</button>
+            <span class="sep"></span>
+            <button class="plain-link" data-side="1">查看纯文本</button>
+          </div>
+        </div>
+
+        <div class="doc-sep"></div>
+
+        <div class="doc doc2">
+          <div class="doc-head">
+            <div class="head-left">
+              <span>比对文档</span>
+              <span class="doc-name" id="name2"></span>
+            </div>
+          </div>
+          <div class="page-main" id="pageMain2"><div class="page-list" id="pageList2"></div></div>
+          <div class="doc-toolbar" id="bar2">
+            <button id="prev2" title="上一页">‹</button>
+            <input class="page-input" id="pageInput2" value="1">
+            <span class="total" id="total2">/ 1</span>
+            <button id="next2" title="下一页">›</button>
+            <span class="sep"></span>
+            <button class="icon-btn" id="zoomOut2" title="快捷键：alt/opt + 滚轮">－</button>
+            <button class="icon-btn" id="zoomIn2" title="快捷键：alt/opt + 滚轮">＋</button>
+            <button class="icon-btn" id="zoomReset2" title="还原">□</button>
+            <span class="sep"></span>
+            <button class="plain-link" data-side="2">查看纯文本</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：差异面板 -->
+    <aside class="diff-sd">
+      <div class="top-tabs" id="topTabs">
+        <div class="tab active" data-f="total">总差异 <i id="cTotal">0</i></div>
+        <div class="tab" data-f="stamp" id="tabStamp">印章 <i id="cStamp">0</i></div>
+        <div class="tab" data-f="ignored">已忽略 <i id="cIgnored">0</i></div>
+      </div>
+      <div class="type-tabs" id="typeTabs">
+        <div class="tt active" data-t="all">全部(0)</div>
+        <div class="tt" data-t="change">修改(0)</div>
+        <div class="tt" data-t="delete">删除(0)</div>
+        <div class="tt" data-t="insert">增加(0)</div>
+      </div>
+      <div class="diff-list" id="diffList"></div>
+      <div class="export-bar">
+        <button class="btn-primary" id="btnExport">⬇ 导出</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 导出弹窗 -->
+  <div class="modal-mask" id="exportModal">
+    <div class="modal">
+      <h3>导出差异报告</h3>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="fmt" value="excel" checked> Excel格式</label>
+        <label class="radio"><input type="radio" name="fmt" value="word"> Word格式</label>
+        <label class="radio"><input type="radio" name="fmt" value="pdf"> PDF格式</label>
+      </div>
+      <div class="btn-row">
+        <button class="btn-plain" id="btnExportCancel">取消</button>
+        <button class="btn-primary" id="btnExportOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-mask" id="loadingMask">
+    <div class="spinner"></div>
+    <div class="txt">加载中，请稍候...</div>
+  </div>
+
+  <svg id="link-svg"></svg>
+  <div class="dark-tip" id="darkTip"></div>
+
+  <script src="/static/api.js"></script>
+  <script src="/static/compare.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>合同比对</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="brand">
+    <div class="logo">T</div>
+    <div class="brand-name">合同机器人</div>
+  </header>
+
+  <div class="upload-wrap">
+    <div class="upload-card">
+      <h1>合同比对</h1>
+      <div class="sub">上传「标准文档」与「比对文档」，支持 PDF / Word（.docx、.doc），可任意组合比对</div>
+
+      <div class="slot-row">
+        <div class="slot" id="slot1">
+          <div class="slot-icon">📄</div>
+          <div class="slot-label">标准文档</div>
+          <div class="slot-hint">点击选择或将文件拖拽至此</div>
+          <div class="file-name"></div>
+          <input type="file" id="file1" accept=".pdf,.docx,.doc">
+        </div>
+        <div class="slot" id="slot2">
+          <div class="slot-icon">📄</div>
+          <div class="slot-label">比对文档</div>
+          <div class="slot-hint">点击选择或将文件拖拽至此</div>
+          <div class="file-name"></div>
+          <input type="file" id="file2" accept=".pdf,.docx,.doc">
+        </div>
+      </div>
+
+      <div class="upload-actions">
+        <button class="btn-primary" id="btnStart" disabled>开始比对</button>
+        <span style="color:#A6ABC0">或</span>
+        <select class="sample-select" id="sampleSelect">
+          <option value="">使用样例一键体验…</option>
+        </select>
+        <button class="btn-plain" id="btnSample" disabled>创建样例任务</button>
+      </div>
+
+      <div class="err-tip" id="errTip"></div>
+    </div>
+  </div>
+
+  <div class="loading-mask" id="loadingMask" style="display:none">
+    <div class="spinner"></div>
+    <div class="txt">加载中，请稍候...</div>
+  </div>
+
+  <script src="/static/api.js"></script>
+  <script src="/static/upload.js"></script>
+</body>
+</html>
