@@ -49,6 +49,11 @@ RUN sed -i 's@deb.debian.org@mirrors.aliyun.com@g' /etc/apt/sources.list.d/debia
         ca-certificates \
  && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man /usr/share/lintian
 
+# 创建专用非 root 用户 appuser（固定 UID/GID，便于外部以任意方式映射/调试）。
+# 以非 root 运行可降低安全风险；主机的挂载卷如需写入可显式 chown -R 10001:10001。
+RUN groupadd --gid 10001 appgroup \
+ && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/appuser appuser
+
 WORKDIR /app
 
 # 拷入 Go 静态二进制
@@ -60,15 +65,15 @@ COPY scripts ./scripts
 COPY frontend ./frontend
 COPY fonts ./fonts
 
-# 任务数据目录（页面图 + result.json）持久化。
-# libnss files 使 k8s 非 root 也能解析 nobody；fallback 用小 UID/GID。
+# 任务数据目录（页面图 + result.json）持久化，需可写。
+# 脚本/字体只读；storage 归 appuser 所有。LibreOffice 运行时 profile 写入系统临时目录（Go 侧已处理）。
 RUN mkdir -p /app/storage \
- && chown nobody:nogroup /app/storage \
- && chown -R nobody:nogroup /app/fonts /app/scripts
+ && chown -R appuser:appgroup /app/storage \
+ && chown -R appuser:appgroup /app/fonts /app/scripts /app/frontend
 VOLUME ["/app/storage"]
 
 EXPOSE 8000
 
-USER nobody
+USER appuser
 
 CMD ["/app/compare-server"]
