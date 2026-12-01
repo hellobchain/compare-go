@@ -32,8 +32,14 @@ func convertViaLibreOffice(docPath, outDir string) (string, string) {
 		return "", ""
 	}
 	out := filepath.Join(outDir, strings.TrimSuffix(filepath.Base(docPath), filepath.Ext(docPath))+".pdf")
-	cmd := exec.Command(soffice, "--headless", "--convert-to", "pdf",
-		"--outdir", outDir, docPath)
+	// 容器内以非 root（nobody）运行时，HOME 可能指向不可写目录，LibreOffice 首次启动
+	// 需创建用户配置目录，失败会报 "User installation could not be completed"。
+	// 这里显式指定可写的 UserInstallation 与 HOME，保证 headless 转换可用。
+	userInstall := filepath.Join(outDir, ".lo_profile")
+	cmd := exec.Command(soffice, "--headless",
+		"-env:UserInstallation=file://"+filepath.ToSlash(userInstall),
+		"--convert-to", "pdf", "--outdir", outDir, docPath)
+	cmd.Env = append(os.Environ(), "HOME="+outDir)
 	if err := cmd.Run(); err == nil {
 		if _, err := os.Stat(out); err == nil {
 			return out, "libreoffice"
