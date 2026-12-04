@@ -39,12 +39,14 @@ ENV PYTHON_CMD=python3 \
     PYTHONPATH=/opt/pydeps \
     PATH="/opt/pydeps:$PATH"
 
-# LibreOffice headless：仅装 writer（含 core），去注释与多余组件，装后清理 apt 缓存
+# LibreOffice headless：仅装 writer（含 core），去注释与多余组件，装后清理 apt 缓存。
+# fonts-noto-cjk 提供中文字体，否则 LibreOffice 转 PDF 时中文无法渲染会直接丢失。
 RUN sed -i 's@deb.debian.org@mirrors.aliyun.com@g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
     sed -i 's@deb.debian.org@mirrors.aliyun.com@g' /etc/apt/sources.list && \
     apt-get update \
  && apt-get install -y --no-install-recommends \
         libreoffice-writer \
+        fonts-noto-cjk \
         fonts-dejavu \
         ca-certificates \
  && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man /usr/share/lintian

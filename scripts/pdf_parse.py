@@ -29,6 +29,11 @@ def group_lines(chars):
     同一行：y 中心接近（容差取行高的一半）。行内按 x 排序。"""
     if not chars:
         return []
+    # 过滤孤立空格（高度≈0 的空格字符，来自 PDF 排版，会干扰行分组）
+    chars = [(t, b) for t, b in chars
+             if not (t == " " and (b[3] - b[1]) < 0.5)]
+    if not chars:
+        return []
     # 按 y 中心排序，贪心分组
     items = []
     for text, box in chars:
@@ -38,13 +43,17 @@ def group_lines(chars):
         items.append((cy, cx, h, text, box))
     items.sort(key=lambda t: (t[0], t[1]))
 
+    # 用中位数行高作为容差基准，避免连字符/小字符干扰容差计算
+    heights = sorted(t[2] for t in items if t[2] > 0.5)
+    med_h = heights[len(heights) // 2] if heights else 10.0
+
     lines = []
     cur = []
     for cy, cx, h, text, box in items:
         if cur:
             # 与当前行首字符的 y 中心差是否在容差内
             ref_cy = cur[0][0]
-            tol = max(h, cur[0][2]) * 0.6
+            tol = max(med_h, h) * 0.6
             if abs(cy - ref_cy) <= tol:
                 cur.append((cy, cx, h, text, box))
                 continue

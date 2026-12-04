@@ -81,14 +81,6 @@ func mkDiff(index, page1, page2 int, status, text1, text2 string,
 	}
 }
 
-func pagesByIndex(doc *converter.ParsedDoc) map[int]converter.Page {
-	m := make(map[int]converter.Page)
-	for _, p := range doc.Pages {
-		m[p.Index] = p
-	}
-	return m
-}
-
 // tokens 把行文本切为词元。
 func tokens(text string) []token {
 	var out []token
@@ -221,93 +213,108 @@ func tokenDiffs(la, lb converter.Line) (int, []Diff) {
 	return equalChars, segs
 }
 
-// Compare 输入两个 ParsedDoc，返回 (diffs, similarity)。
-func Compare(doc1, doc2 *converter.ParsedDoc) ([]Diff, float64) {
-	n := len(doc1.Pages)
-	if len(doc2.Pages) > n {
-		n = len(doc2.Pages)
+// lineRef 全局行引用：携带所在页号与行号，用于跨页全局对齐后还原 page 信息。
+type lineRef struct {
+	page int
+	line converter.Line
+}
+
+// flatten 把文档所有页的行拍平为全局序列（带页号）。
+func flatten(doc *converter.ParsedDoc) []lineRef {
+	var out []lineRef
+	for _, p := range doc.Pages {
+		for _, l := range p.Lines {
+			out = append(out, lineRef{page: p.Index, line: l})
+		}
 	}
-	pmap1, pmap2 := pagesByIndex(doc1), pagesByIndex(doc2)
+	return out
+}
+
+// Compare 输入两个 ParsedDoc，返回 (diffs, similarity)。
+//
+// 采用「全局行对齐」而非按页号对齐：真实合同页数可能不同、内容可能跨页错位，
+// 按页号对齐会产生大量误报的 delete/insert。这里把两文档所有行拍平为全局序列，
+// 用 SequenceMatcher 全局对齐，差异的 page 信息从行引用还原。
+func Compare(doc1, doc2 *converter.ParsedDoc) ([]Diff, float64) {
+	flat1, flat2 := flatten(doc1), flatten(doc2)
+	lines1 := make([]string, len(flat1))
+	for i, r := range flat1 {
+		lines1[i] = r.line.Text
+	}
+	lines2 := make([]string, len(flat2))
+	for i, r := range flat2 {
+		lines2[i] = r.line.Text
+	}
+
 	var diffs []Diff
 	equalChars, total1, total2 := 0, 0, 0
+	for _, t := range lines1 {
+		total1 += len([]rune(t))
+	}
+	for _, t := range lines2 {
+		total2 += len([]rune(t))
+	}
 
-	for pi := 1; pi <= n; pi++ {
-		p1, p2 := pmap1[pi], pmap2[pi]
-		var lines1, lines2 []string
-		if p1.Index != 0 {
-			for _, l := range p1.Lines {
-				lines1 = append(lines1, l.Text)
+	sm := difflib.NewMatcherWithJunk(lines1, lines2, false, nil)
+	for _, op := range sm.GetOpCodes() {
+		switch op.Tag {
+		case 'e':
+			for k := op.I1; k < op.I2; k++ {
+				equalChars += len([]rune(lines1[k]))
 			}
-		}
-		if p2.Index != 0 {
-			for _, l := range p2.Lines {
-				lines2 = append(lines2, l.Text)
+		case 'r':
+			pairs := op.I2 - op.I1
+			if op.J2-op.J1 < pairs {
+				pairs = op.J2 - op.J1
 			}
-		}
-		for _, t := range lines1 {
-			total1 += len([]rune(t))
-		}
-		for _, t := range lines2 {
-			total2 += len([]rune(t))
-		}
-
-		sm := difflib.NewMatcherWithJunk(lines1, lines2, false, nil)
-		for _, op := range sm.GetOpCodes() {
-			switch op.Tag {
-			case 'e':
-				for k := op.I1; k < op.I2; k++ {
-					equalChars += len([]rune(lines1[k]))
+			for k := 0; k < pairs; k++ {
+				la, lb := flat1[op.I1+k].line, flat2[op.J1+k].line
+				eq, segs := tokenDiffs(la, lb)
+				equalChars += eq
+				for _, s := range segs {
+					s.Index = len(diffs) + 1
+					s.Page1, s.Page2 = flat1[op.I1+k].page, flat2[op.J1+k].page
+					diffs = append(diffs, s)
 				}
-			case 'r':
-				pairs := op.I2 - op.I1
-				if op.J2-op.J1 < pairs {
-					pairs = op.J2 - op.J1
-				}
-				for k := 0; k < pairs; k++ {
-					la, lb := p1.Lines[op.I1+k], p2.Lines[op.J1+k]
-					eq, segs := tokenDiffs(la, lb)
-					equalChars += eq
-					for _, s := range segs {
-						s.Index = len(diffs) + 1
-						s.Page1, s.Page2 = pi, pi
-						diffs = append(diffs, s)
-					}
-				}
-				if op.I2-op.I1 > pairs {
-					var boxes [][4]float64
-					for k := op.I1 + pairs; k < op.I2; k++ {
-						boxes = append(boxes, p1.Lines[k].BBox)
-					}
-					diffs = append(diffs, mkDiff(len(diffs)+1, pi, pi, "delete",
-						strings.Join(lines1[op.I1+pairs:op.I2], " "), "",
-						[][4]float64{mergeBoxes(boxes)}, nil))
-				}
-				if op.J2-op.J1 > pairs {
-					var boxes [][4]float64
-					for k := op.J1 + pairs; k < op.J2; k++ {
-						boxes = append(boxes, p2.Lines[k].BBox)
-					}
-					diffs = append(diffs, mkDiff(len(diffs)+1, pi, pi, "insert",
-						"", strings.Join(lines2[op.J1+pairs:op.J2], " "),
-						nil, [][4]float64{mergeBoxes(boxes)}))
-				}
-			case 'd':
+			}
+			if op.I2-op.I1 > pairs {
 				var boxes [][4]float64
-				for k := op.I1; k < op.I2; k++ {
-					boxes = append(boxes, p1.Lines[k].BBox)
+				for k := op.I1 + pairs; k < op.I2; k++ {
+					boxes = append(boxes, flat1[k].line.BBox)
 				}
-				diffs = append(diffs, mkDiff(len(diffs)+1, pi, pi, "delete",
-					strings.Join(lines1[op.I1:op.I2], " "), "",
+				diffs = append(diffs, mkDiff(len(diffs)+1, flat1[op.I1+pairs].page,
+					flat2[op.J1].page, "delete",
+					strings.Join(lines1[op.I1+pairs:op.I2], " "), "",
 					[][4]float64{mergeBoxes(boxes)}, nil))
-			case 'i':
+			}
+			if op.J2-op.J1 > pairs {
 				var boxes [][4]float64
-				for k := op.J1; k < op.J2; k++ {
-					boxes = append(boxes, p2.Lines[k].BBox)
+				for k := op.J1 + pairs; k < op.J2; k++ {
+					boxes = append(boxes, flat2[k].line.BBox)
 				}
-				diffs = append(diffs, mkDiff(len(diffs)+1, pi, pi, "insert",
-					"", strings.Join(lines2[op.J1:op.J2], " "),
+				diffs = append(diffs, mkDiff(len(diffs)+1, flat1[op.I1].page,
+					flat2[op.J1+pairs].page, "insert",
+					"", strings.Join(lines2[op.J1+pairs:op.J2], " "),
 					nil, [][4]float64{mergeBoxes(boxes)}))
 			}
+		case 'd':
+			var boxes [][4]float64
+			for k := op.I1; k < op.I2; k++ {
+				boxes = append(boxes, flat1[k].line.BBox)
+			}
+			diffs = append(diffs, mkDiff(len(diffs)+1, flat1[op.I1].page,
+				flat2[op.J1].page, "delete",
+				strings.Join(lines1[op.I1:op.I2], " "), "",
+				[][4]float64{mergeBoxes(boxes)}, nil))
+		case 'i':
+			var boxes [][4]float64
+			for k := op.J1; k < op.J2; k++ {
+				boxes = append(boxes, flat2[k].line.BBox)
+			}
+			diffs = append(diffs, mkDiff(len(diffs)+1, flat1[op.I1].page,
+				flat2[op.J1].page, "insert",
+				"", strings.Join(lines2[op.J1:op.J2], " "),
+				nil, [][4]float64{mergeBoxes(boxes)}))
 		}
 	}
 
