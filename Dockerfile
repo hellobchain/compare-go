@@ -72,8 +72,11 @@ RUN mkdir -p /app/storage \
  && chown -R appuser:appgroup /app/fonts /app/scripts /app/frontend
 VOLUME ["/app/storage"]
 
+# 入口脚本：以 root 启动修正卷属主后降权到 appuser（兼容命名卷/bind mount 任意属主）
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 EXPOSE 8000
 
-USER appuser
-
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["/app/compare-server"]
