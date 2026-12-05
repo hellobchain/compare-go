@@ -144,6 +144,7 @@ func Register(r *gin.Engine) {
 	{
 		api.POST("/compare/tasks", createTask)
 		api.GET("/compare/tasks/:task_id", getTask)
+		api.GET("/tasks", listTasks)
 		api.POST("/compare/tasks/:task_id/diffs/:index/ignore", ignoreDiff)
 		api.GET("/compare/tasks/:task_id/export", exportReport)
 		api.GET("/file/api_download", pageImage)
@@ -153,6 +154,9 @@ func Register(r *gin.Engine) {
 
 	r.GET("/", func(c *gin.Context) {
 		c.File(filepath.Join(config.StaticDir, "index.html"))
+	})
+	r.GET("/tasks", func(c *gin.Context) {
+		c.File(filepath.Join(config.StaticDir, "tasks.html"))
 	})
 	r.GET("/robot/contract", func(c *gin.Context) {
 		c.File(filepath.Join(config.StaticDir, "compare.html"))
@@ -213,6 +217,10 @@ func createTask(c *gin.Context) {
 		"task_id": taskID, "similarity": result["similarity"],
 		"rendered_by": result["rendered_by"], "counts": result["counts"],
 	})
+}
+
+func listTasks(c *gin.Context) {
+	c.JSON(http.StatusOK, store.ListTasks())
 }
 
 func getTask(c *gin.Context) {

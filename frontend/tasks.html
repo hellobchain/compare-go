@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>比对任务列表</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261205-legal">
+</head>
+<body>
+  <header class="brand">
+    <div class="logo">T</div>
+    <div class="brand-name">合同机器人</div>
+    <nav class="brand-nav">
+      <a href="/">合同比对</a>
+      <a href="/tasks" class="active">任务列表</a>
+    </nav>
+  </header>
+
+  <div class="title-bar">
+    <div class="title">比对任务列表</div>
+    <div class="title-count" id="taskCount">共 -- 个任务</div>
+  </div>
+
+  <div class="tasks-wrap">
+    <div class="tasks-empty" id="emptyTip" style="display:none">
+      <div class="empty-mark">⌛</div>
+      <div class="empty-title">暂无比对任务</div>
+      <div class="empty-sub">完成一次合同比对后，任务会出现在这里</div>
+      <a class="btn-primary" href="/">去开始比对</a>
+    </div>
+
+    <div class="tasks-list" id="taskList"></div>
+  </div>
+
+  <script src="/static/api.js"></script>
+  <script src="/static/tasks.js"></script>
+</body>
+</html>
