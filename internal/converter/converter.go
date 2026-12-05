@@ -1,4 +1,4 @@
-// Package converter 文档解析管线：PDF / DOCX / DOC → 统一 ParsedDoc（页面图 + 行级文本 + bbox）。
+﻿// Package converter 文档解析管线：PDF / DOCX / DOC → 统一 ParsedDoc（页面图 + 行级文本 + bbox）。
 //
 // PDF 解析通过调用 scripts/pdf_parse.py（pypdfium2）完成：渲染页面图 + 提取字符级坐标。
 // Word 三级降级：Word COM → LibreOffice → 简易布局兜底（与 Python 版一致）。
@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"compare-go/internal/config"
+	"github.com/hellobchain/compare-go/internal/config"
 )
 
 // Line 一行文本及其 bbox（单位 pt，原点左上）。

@@ -1,4 +1,4 @@
-// Package samples 样例生成：现场生成含修改/删除/增加差异的合同样例文件对。
+﻿// Package samples 样例生成：现场生成含修改/删除/增加差异的合同样例文件对。
 package samples
 
 import (
@@ -9,7 +9,7 @@ import (
 	"github.com/go-pdf/fpdf"
 	"github.com/gomutex/godocx"
 
-	"compare-go/internal/converter"
+	"github.com/hellobchain/compare-go/internal/converter"
 )
 
 // Sample 样例描述。

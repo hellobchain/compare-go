@@ -1,4 +1,4 @@
-// Package store 任务存储：storage/tasks/<task_id>/ 下 result.json + pages/ + uploads/。
+﻿// Package store 任务存储：storage/tasks/<task_id>/ 下 result.json + pages/ + uploads/。
 package store
 
 import (
@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"compare-go/internal/config"
+	"github.com/hellobchain/compare-go/internal/config"
 )
 
 // NewTaskDir 创建新任务目录，返回 (task_id, 目录)。

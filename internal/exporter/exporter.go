@@ -1,4 +1,4 @@
-// Package exporter 差异报告导出：Excel（excelize）/ Word（unioffice）/ PDF（fpdf）。
+﻿// Package exporter 差异报告导出：Excel（excelize）/ Word（unioffice）/ PDF（fpdf）。
 package exporter
 
 import (
@@ -9,7 +9,7 @@ import (
 	"github.com/gomutex/godocx"
 	"github.com/xuri/excelize/v2"
 
-	"compare-go/internal/converter"
+	"github.com/hellobchain/compare-go/internal/converter"
 )
 
 // Headers 表头。

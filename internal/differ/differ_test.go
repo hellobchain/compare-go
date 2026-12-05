@@ -1,12 +1,12 @@
-package differ
+﻿package differ
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"compare-go/internal/converter"
-	"compare-go/internal/samples"
+	"github.com/hellobchain/compare-go/internal/converter"
+	"github.com/hellobchain/compare-go/internal/samples"
 )
 
 var tmpDir = filepath.Join(os.TempDir(), "cmp_test_go")

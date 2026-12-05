@@ -1,4 +1,4 @@
-module compare-go
+module github.com/hellobchain/compare-go
 
 go 1.26.7
 

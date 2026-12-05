@@ -1,4 +1,4 @@
-package converter
+﻿package converter
 
 import (
 	"os"
@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-pdf/fpdf"
 
-	"compare-go/internal/config"
+	"github.com/hellobchain/compare-go/internal/config"
 )
 
 // FindCJKFont 返回可用的中文字体：优先项目 fonts/ 目录，其次 Windows 系统字体。

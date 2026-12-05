@@ -1,4 +1,4 @@
-package converter
+﻿package converter
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"compare-go/internal/config"
+	"github.com/hellobchain/compare-go/internal/config"
 )
 
 // convertViaWord 尝试 Word COM（Python win32com/docx2pdf）→ PDF。

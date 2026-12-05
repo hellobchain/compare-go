@@ -1,13 +1,13 @@
-package exporter
+﻿package exporter
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 
-	"compare-go/internal/converter"
-	"compare-go/internal/differ"
-	"compare-go/internal/samples"
+	"github.com/hellobchain/compare-go/internal/converter"
+	"github.com/hellobchain/compare-go/internal/differ"
+	"github.com/hellobchain/compare-go/internal/samples"
 )
 
 func TestExporters(t *testing.T) {

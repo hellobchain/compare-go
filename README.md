@@ -1,6 +1,6 @@
 # compare-go
 
-合同比对服务（Go + Gin），复刻自 Python 版 `D:\code\python\compare`。
+合同比对服务（Go + Gin）。
 
 上传「标准文档」与「比对文档」（PDF / Word 任意组合），服务端解析比对，前端左右并排页面图 + 差异高亮 + 差异列表，支持筛选、双向定位、忽略、导出。
 

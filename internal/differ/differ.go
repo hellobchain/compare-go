@@ -1,4 +1,4 @@
-// Package differ 差异引擎：页对齐 + 行级 SequenceMatcher，行内再做词元级细分。
+﻿// Package differ 差异引擎：页对齐 + 行级 SequenceMatcher，行内再做词元级细分。
 //
 // 状态映射沿用上游：change（修改）/ delete（删除）/ insert（增加）。
 // 行级对齐后，修改行对内在词元序列上细分，只标注真正变化的词元片段。
@@ -11,7 +11,7 @@ import (
 
 	"github.com/pmezard/go-difflib/difflib"
 
-	"compare-go/internal/converter"
+	"github.com/hellobchain/compare-go/internal/converter"
 )
 
 // StatusText 状态中文名。

@@ -1,4 +1,4 @@
-// Package handler Gin 路由 + API 契约 + 静态托管。
+﻿// Package handler Gin 路由 + API 契约 + 静态托管。
 package handler
 
 import (
@@ -11,12 +11,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"compare-go/internal/config"
-	"compare-go/internal/converter"
-	"compare-go/internal/differ"
-	"compare-go/internal/exporter"
-	"compare-go/internal/samples"
-	"compare-go/internal/store"
+	"github.com/hellobchain/compare-go/internal/config"
+	"github.com/hellobchain/compare-go/internal/converter"
+	"github.com/hellobchain/compare-go/internal/differ"
+	"github.com/hellobchain/compare-go/internal/exporter"
+	"github.com/hellobchain/compare-go/internal/samples"
+	"github.com/hellobchain/compare-go/internal/store"
 )
 
 // apiError 业务错误。
