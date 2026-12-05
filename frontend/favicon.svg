@@ -8,8 +8,10 @@
   </defs>
   <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#g)"/>
   <rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#F5EBD8" stroke-opacity=".18" stroke-width="2"/>
-  <!-- "T" 字样（纸米色衬线） -->
-  <path d="M17 17h30v6h-12v26h-6V23H17z" fill="#F5EBD8"/>
+  <!-- 「比」字样（纸米色衬线，示意合同比对） -->
+  <text x="32" y="41" font-family="'Noto Serif SC','Songti SC','SimSun',serif"
+        font-size="30" font-weight="700" text-anchor="middle"
+        fill="#F5EBD8">比</text>
   <!-- 批注红下划线，呼应 redline 主题 -->
   <rect x="19" y="53" width="26" height="3.4" rx="1.7" fill="#C0392B"/>
 </svg>
